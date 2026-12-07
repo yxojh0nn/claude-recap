@@ -1,0 +1,340 @@
+<title>Claude Recap __YEAR__</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one 9:16 story at a time, Instagram-style. Tap sides / swipe / arrow keys, cube turn between cards, auto-advance with progress bars.
+   Palette: one warm family around the Claude spark coral. Cards rotate through three grounds (night, coral, cream). Single committed look. */
+:root{
+  --ground:#171310; --night:#241b16; --coral:#d97757; --cream:#f3ede4;
+  --ink:#1f1511; --clay:#a84a2a; --sand:#f0c3a8; --muted:#a89a8c;
+  --display:"Black Han Sans","IBM Plex Sans KR",system-ui,sans-serif;
+  --body:"IBM Plex Sans KR",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --dur:7s;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--cream);font-family:var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.shell{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:14px}
+.stage{position:relative;height:min(100%,880px);aspect-ratio:9/16;max-width:100%;perspective:1400px;border-radius:22px;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.progress{position:absolute;z-index:5;top:12px;left:14px;right:14px;display:flex;gap:4px;pointer-events:none}
+.progress i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden;mix-blend-mode:difference}
+.progress i b{display:block;height:100%;width:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.progress i.done b{transform:scaleX(1)}
+.progress i.now b{animation:fill var(--dur) linear forwards}
+.stage.paused .progress i.now b,.stage.paused .card.active *{animation-play-state:paused!important}
+@keyframes fill{to{transform:scaleX(1)}}
+.nav{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,237,228,.3);background:transparent;color:var(--cream);font-size:18px;cursor:pointer}
+.nav:hover{background:rgba(243,237,228,.08)}
+.nav:focus-visible,.copy:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+@media (max-width:640px){.nav{display:none}}
+
+.card{position:absolute;inset:0;border-radius:22px;padding:46px 24px 24px;overflow:hidden;display:none;flex-direction:column;gap:12px;backface-visibility:hidden;box-sizing:border-box}
+.card.active,.card.leaving{display:flex}
+.card.leaving{pointer-events:none}
+.dark{background:var(--night);color:var(--cream);--acc:var(--coral)}
+.warm{background:var(--coral);color:var(--ink);--acc:var(--ink)}
+.light{background:var(--cream);color:var(--ink);--acc:var(--clay)}
+.go-next .card.active{transform-origin:0 50%;animation:cubeInN .6s cubic-bezier(.4,.1,.2,1) both}
+.go-next .card.leaving{transform-origin:100% 50%;animation:cubeOutN .6s cubic-bezier(.4,.1,.2,1) both}
+.go-prev .card.active{transform-origin:100% 50%;animation:cubeInP .6s cubic-bezier(.4,.1,.2,1) both}
+.go-prev .card.leaving{transform-origin:0 50%;animation:cubeOutP .6s cubic-bezier(.4,.1,.2,1) both}
+@keyframes cubeInN{from{transform:translateX(100%) rotateY(90deg);filter:brightness(.5)}to{transform:none;filter:none}}
+@keyframes cubeOutN{to{transform:translateX(-100%) rotateY(-90deg);filter:brightness(.5)}}
+@keyframes cubeInP{from{transform:translateX(-100%) rotateY(-90deg);filter:brightness(.5)}to{transform:none;filter:none}}
+@keyframes cubeOutP{to{transform:translateX(100%) rotateY(90deg);filter:brightness(.5)}}
+.card.active>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.25s + var(--i,0)*.11s)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes growX{from{transform:scaleX(0)}}
+@keyframes growY{from{transform:scaleY(0)}}
+
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.card h2{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1;margin:0;text-wrap:balance}
+.big{font-family:var(--display);font-size:80px;line-height:.85;font-variant-numeric:tabular-nums}
+.dark .big{color:var(--coral)}
+.small{font-size:13px;line-height:1.55;margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.foot{margin:auto 0 0;font-size:11.5px;opacity:.8;line-height:1.45}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+
+/* intro */
+.k0{background:radial-gradient(120% 80% at 50% 38%,#33231b 0%,#140f0c 72%);color:var(--cream);align-items:center;justify-content:center;text-align:center;gap:18px}
+.k0.active>*{animation:none}
+.spark{width:62%;max-width:240px;aspect-ratio:1;overflow:visible}
+.spark .ray{transform-box:view-box;transform-origin:50px 50px;transform:scale(0)}
+.k0.active .spark .ray{animation:ray .9s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(.15s + var(--r)*.06s)}
+@keyframes ray{to{transform:scale(1)}}
+.spark .burst{transform-box:view-box;transform-origin:50px 50px}
+.k0.active .spark .burst{animation:spin 14s linear 1.4s infinite,breathe 2.4s ease-in-out 1.4s infinite}
+@keyframes spin{to{rotate:360deg}}
+@keyframes breathe{50%{scale:1.06}}
+.spark .glow{fill:var(--coral);opacity:0;filter:blur(10px)}
+.k0.active .spark .glow{animation:glow 1.6s ease-out 1s forwards}
+@keyframes glow{to{opacity:.35}}
+.k0 .title{font-family:var(--display);font-size:46px;line-height:.95;margin:0}
+.k0 .title span{color:var(--coral)}
+.k0 .kick{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--coral)}
+.k0.active .kick,.k0.active .title,.k0.active .sub{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.k0.active .kick{animation-delay:1.2s}.k0.active .title{animation-delay:1.35s}.k0.active .sub{animation-delay:1.55s}
+.k0.active .tap{animation:rise .8s 2s both,blink 1.6s 2.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.k0 .sub{font-size:13px;line-height:1.6;opacity:.8;margin:0;max-width:26ch}
+.k0 .tap{position:absolute;bottom:22px;left:0;right:0;font-size:11.5px;opacity:.7}
+
+/* 1 overview */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.stats b{display:block;font-family:var(--display);font-weight:400;font-size:28px;line-height:1;color:var(--cream)}
+.stats span{font-size:11.5px;color:var(--muted)}
+.peak strong{color:var(--cream)}.peak .mono{color:var(--coral)}
+.hours{display:flex;align-items:end;gap:2px;height:72px;margin-top:6px}
+.hours i{flex:1;background:var(--coral);opacity:.4;border-radius:2px 2px 0 0;transform-origin:bottom}
+.hours i.pk{opacity:1}
+.k1.active .hours i{animation:growY .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.9s + var(--j)*25ms)}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;margin-top:4px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:74px}
+.days div{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;height:100%;font-size:11px;color:var(--muted)}
+.days div::before{content:"";width:100%;height:calc(var(--v)*48px + 2px);border-radius:3px;background:var(--coral);opacity:.4;transform-origin:bottom}
+.days div.hot{color:var(--cream);font-weight:700}
+.days div.hot::before{opacity:1}
+.k1.active .days div::before{animation:growY .6s cubic-bezier(.2,.8,.2,1) 1.4s both}
+
+/* 2 interests */
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;transform-origin:left}
+.k2.active .stack{animation:growX 1s cubic-bezier(.2,.8,.2,1) .6s both}
+.sw0{background:var(--ink)}.sw1{background:var(--cream)}.sw2{background:var(--sand)}.sw3{background:rgba(31,21,17,.35)}
+.legend{display:flex;flex-direction:column;gap:14px}
+.legend .pct{font-family:var(--display);font-size:44px;line-height:.9}
+.legend .name{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:7px}
+.legend .name i{width:11px;height:11px;border-radius:3px;outline:1px solid rgba(31,21,17,.4)}
+.legend .sub{font-size:12px;opacity:.85;line-height:1.45}
+
+/* 3 tasks */
+.rank{display:flex;flex-direction:column;gap:16px}
+.rank .n{font-family:var(--display);font-size:23px}
+.rank .mono{color:var(--clay);font-weight:700}
+.meter{height:10px;background:rgba(31,21,17,.1);border-radius:5px;overflow:hidden;margin-top:5px}
+.meter i{display:block;height:100%;background:var(--coral);transform-origin:left}
+.k3.active .meter i{animation:growX .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.8s + var(--j)*.18s)}
+
+/* 4 moment */
+.k4 .big{font-size:104px}
+.timeline{display:flex;flex-direction:column;gap:7px;border-left:2px solid var(--coral);padding-left:12px;font-size:12px;line-height:1.4}
+.timeline .mono{font-size:10.5px;color:var(--coral);margin-right:6px}
+.quote{font-size:13.5px;line-height:1.5;border:1.5px solid var(--coral);border-radius:12px;padding:10px 12px}
+.quote strong{color:var(--coral)}
+
+/* 5 persona */
+.k5 h2{font-size:46px}
+.k5.active h2{animation:stamp .7s cubic-bezier(.3,1.5,.5,1) .3s both}
+@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-6deg)}}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{border:1.5px solid var(--ink);border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:600}
+.k5.active .tags span{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1s + var(--j)*.09s)}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.verdict{font-family:var(--display);font-size:22px;line-height:1.3;margin:auto 0 0}
+
+/* 6 letter */
+.letter{font-size:15px;line-height:1.8;margin:0}
+.letter strong{background:linear-gradient(var(--sand),var(--sand)) no-repeat 0 100%/0% 100%;padding:0 3px}
+.k6.active .letter strong{animation:mark .9s ease-out 1.6s forwards}
+@keyframes mark{to{background-size:100% 100%}}
+.sign{font-family:var(--mono);font-size:11px;margin:auto 0 0;color:var(--clay)}
+
+/* 7 tokens */
+.k7 .big{font-size:72px}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;transform-origin:left}
+.k7.active .split{animation:growX 1s cubic-bezier(.2,.8,.2,1) .7s both}
+.split i:nth-child(1){background:rgba(217,119,87,.45)}.split i:nth-child(2){background:var(--coral)}.split i:nth-child(3){background:var(--cream);min-width:4px}
+.splitkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;color:var(--muted);margin-top:6px}
+.splitkey b{color:var(--cream);font-weight:600}
+.proj{display:flex;flex-direction:column;gap:8px;font-size:12px}
+.proj .row span:first-child{font-weight:600}
+.proj .mono{color:var(--muted);font-size:11px}
+.proj .meter{height:7px;background:rgba(243,237,228,.1);margin-top:3px}
+.k7.active .proj .meter i{animation:growX .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(1s + var(--j)*.1s)}
+.top{font-size:11.5px;line-height:1.5;border-top:1px solid rgba(243,237,228,.15);padding-top:8px}
+.top b{color:var(--coral);font-family:var(--mono)}
+
+/* share */
+.share{background:linear-gradient(160deg,var(--coral) 0%,#c4643f 50%,#7a3520 100%);background-size:180% 180%;color:var(--ink)}
+.share.active{animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift{to{background-position:100% 100%}}
+.share .eyebrow{color:var(--ink)}
+.share .big{font-size:56px;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 div{background:rgba(243,237,228,.82);border-radius:12px;padding:9px 10px}
+.grid2 b{display:block;font-family:var(--display);font-weight:400;font-size:23px;line-height:1}
+.grid2 span{font-size:10.5px}
+.copy{font:600 12.5px var(--body);border:0;border-radius:99px;padding:10px 16px;background:var(--ink);color:var(--cream);cursor:pointer;align-self:flex-start}
+pre.shareText{position:absolute;left:-9999px}
+.note{max-width:560px;margin:0;color:var(--muted);font-size:11px;line-height:1.5;text-align:center}
+
+@media (prefers-reduced-motion:reduce){
+  .card,.card *,.card *::before,.spark *{animation:none!important;transform:none!important}
+  .card.leaving{display:none}
+  .k6 .letter strong{background-size:100% 100%}
+}
+</style>
+
+<div class="shell">
+  <button class="nav" id="prevBtn" type="button" aria-label="이전 카드">‹</button>
+  <div class="stage" id="stage" aria-roledescription="스토리" aria-live="polite">
+    <div class="progress" id="progress"></div>
+  </div>
+  <button class="nav" id="nextBtn" type="button" aria-label="다음 카드">›</button>
+</div>
+<p class="note" id="note"></p>
+
+<script type="application/json" id="recap-data">__RECAP_DATA__</script>
+<script>
+(function(){
+  var D=JSON.parse(document.getElementById('recap-data').textContent);
+  var stage=document.getElementById('stage');
+
+  /* ---------- helpers ---------- */
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function br(s){return esc(s).replace(/\n/g,'<br>')}
+  function num(n){return Number(n).toLocaleString('ko-KR')}
+  function tok(n){return n>=1e8?{v:+(n/1e8).toFixed(1),s:'억',d:1}:n>=1e4?{v:Math.round(n/1e4),s:'만',d:0}:{v:n,s:'',d:0}}
+  function tokText(n){var t=tok(n);return (t.d?t.v.toFixed(1):num(t.v))+t.s}
+  function count(v,suf,dec){dec=dec||0;suf=suf||'';return '<span data-count="'+v+'" data-suffix="'+esc(suf)+'" data-dec="'+dec+'">'+(dec?(+v).toFixed(dec):num(v))+esc(suf)+'</span>'}
+  function card(cls,label,eyebrow,inner){return '<section class="card '+cls+'" aria-label="'+esc(label)+'">'+(eyebrow?'<div class="eyebrow">'+esc(eyebrow)+'</div>':'')+inner+'</section>'}
+  var Y=D.year, H=[];
+
+  /* ---------- 0 intro ---------- */
+  H.push('<section class="card k0" aria-label="시작 카드"><svg class="spark" viewBox="0 0 100 100" aria-hidden="true"><circle class="glow" cx="50" cy="50" r="26"/><g class="burst" id="burst"></g></svg>'+
+    '<div class="kick">'+esc(Y)+' · 너와 Claude</div><p class="title">Claude<br><span>Recap</span></p>'+
+    '<p class="sub">'+esc(D.intro.sub)+'</p><div class="tap">탭해서 넘기기 · 꾹 누르면 멈춤</div></section>');
+
+  /* ---------- 1 overview ---------- */
+  var o=D.overview, hmax=Math.max.apply(null,o.hours)||1, wmax=Math.max.apply(null,o.weekdays)||1, WD=['월','화','수','목','금','토','일'];
+  H.push(card('dark k1','카드 1: 올해의 대화','01 · 올해의 대화',
+    '<div><div class="big">'+count(o.messages)+'</div><h2>'+br(o.headline||'번 말 걸었어')+'</h2></div>'+
+    '<div class="stats">'+o.stats.map(function(s){return '<div><b>'+count(s.value,s.suffix,s.dec)+'</b><span>'+esc(s.label)+'</span></div>'}).join('')+'</div>'+
+    '<div><div class="row small peak"><strong>'+esc(o.peakLabel)+'</strong><span class="mono">'+esc(o.peakNote||'')+'</span></div>'+
+    '<div class="hours" aria-label="시간대별 메시지 수, 0시부터 23시">'+o.hours.map(function(v,j){return '<i class="'+(v===hmax?'pk':'')+'" style="height:'+Math.max(2,Math.round(v/hmax*100))+'%;--j:'+j+'"></i>'}).join('')+'</div>'+
+    '<div class="axis"><span>0시</span><span>6</span><span>12</span><span>18</span><span>23</span></div></div>'+
+    '<div class="days" aria-label="요일별 메시지 수">'+o.weekdays.map(function(v,i){return '<div class="'+(v===wmax?'hot':'')+'" style="--v:'+(v/wmax).toFixed(2)+'">'+WD[i]+'</div>'}).join('')+'</div>'+
+    '<p class="foot">'+esc(o.foot)+'</p>'));
+
+  /* ---------- 2 interests ---------- */
+  var it=D.interests, other=Math.max(0,100-it.items.reduce(function(a,x){return a+x.pct},0));
+  H.push(card('warm k2','카드 2: 관심사','02 · 올해의 관심사',
+    '<h2>'+br(it.title||'네 머릿속 지분율')+'</h2>'+
+    '<div class="stack" aria-hidden="true">'+it.items.map(function(x,i){return '<i class="sw'+i+'" style="flex:'+x.pct+'"></i>'}).join('')+(other?'<i class="sw3" style="flex:'+other+'"></i>':'')+'</div>'+
+    '<div class="legend">'+it.items.map(function(x,i){return '<div><div class="pct">'+count(x.pct,'%')+'</div><div class="name"><i class="sw'+i+'"></i>'+esc(x.name)+'</div><div class="sub">'+esc(x.desc)+'</div></div>'}).join('')+'</div>'+
+    '<p class="foot">'+esc(it.foot)+'</p>'));
+
+  /* ---------- 3 tasks ---------- */
+  var tk=D.tasks, tmax=Math.max.apply(null,tk.items.map(function(x){return x.pct}))||1;
+  H.push(card('light k3','카드 3: 자주 부탁한 작업','03 · 제일 많이 시킨 일',
+    '<h2>'+br(tk.title||'“이거 해줘”의\nTOP 3')+'</h2>'+
+    '<div class="rank">'+tk.items.map(function(x,j){return '<div><div class="row"><span class="n">'+(j+1)+' '+esc(x.name)+'</span><span class="mono">'+esc(x.pct)+'%</span></div><div class="meter"><i style="width:'+Math.round(x.pct/tmax*100)+'%;--j:'+j+'"></i></div><p class="small">“'+esc(x.quote)+'”</p></div>'}).join('')+'</div>'+
+    (tk.runnersUp?'<p class="small">'+esc(tk.runnersUp)+'</p>':'')+
+    '<p class="foot">'+esc(tk.foot)+'</p>'));
+
+  /* ---------- 4 moment ---------- */
+  var m=D.moment;
+  H.push(card('dark k4','카드 4: 결정적 순간','04 · '+(m.eyebrow||'가장 길게 판 주제'),
+    '<div><div class="big">'+count(m.bigNumber,m.bigSuffix)+'</div><h2>'+br(m.title)+'</h2></div>'+
+    '<p class="small">'+esc(m.body)+'</p>'+
+    (m.timeline&&m.timeline.length?'<div class="timeline">'+m.timeline.map(function(t){return '<div><span class="mono">'+esc(t.date)+'</span>'+esc(t.text)+'</div>'}).join('')+'</div>':'')+
+    (m.quote?'<div class="quote"><strong>'+esc(m.quote.label||'결정적 순간')+':</strong> '+esc(m.quote.text)+'</div>':'')));
+
+  /* ---------- 5 persona ---------- */
+  var p=D.persona;
+  H.push(card('warm k5','카드 5: 페르소나','05 · 너의 Claude 페르소나',
+    '<h2>'+br(p.name)+'</h2><p class="small">'+esc(p.body)+'</p>'+
+    '<div class="tags">'+p.tags.map(function(t,j){return '<span style="--j:'+j+'">'+esc(t)+'</span>'}).join('')+'</div>'+
+    '<p class="verdict">“'+esc(p.verdict)+'”</p>'));
+
+  /* ---------- 6 letter ---------- */
+  var l=D.letter, hl=l.highlight?esc(l.highlight):null, done=false;
+  var body=l.paragraphs.map(function(par){var h=esc(par);if(hl&&!done&&h.indexOf(hl)>=0){h=h.replace(hl,'<strong>'+hl+'</strong>');done=true}return h}).join('<br><br>');
+  H.push(card('light k6','카드 6: 내년의 나에게','06 · '+(Y+1)+'년의 너에게',
+    '<h2>'+br(l.title||'Claude가 보내는 한마디')+'</h2><p class="letter">'+body+'</p><p class="sign">— Claude, '+esc(l.date||'')+'</p>'));
+
+  /* ---------- 7 tokens ---------- */
+  var T=D.tokens, tt=tok(T.total), projs=T.projects.slice().sort(function(a,b){return b.tokens-a.tokens});
+  if(projs.length>5){var rest=projs.slice(4);projs=projs.slice(0,4).concat([{name:rest.map(function(r){return r.name}).slice(0,3).join(' · ')+(rest.length>3?' 외':''),tokens:rest.reduce(function(a,r){return a+r.tokens},0)}])}
+  var pmax=projs[0]?projs[0].tokens:1, fresh=Math.max(0,T.total-T.cacheRead-T.output);
+  H.push(card('dark k7','카드 7: 토큰 사용량','07 · 올해 쓴 토큰',
+    '<div><div class="big">'+count(tt.v,tt.s,tt.d)+'</div><h2>토큰을 주고받았어</h2></div>'+
+    '<div><div class="split" aria-hidden="true"><i style="flex:'+T.cacheRead+'"></i><i style="flex:'+fresh+'"></i><i style="flex:'+T.output+'"></i></div>'+
+    '<div class="splitkey"><span>캐시 재사용 <b>'+tokText(T.cacheRead)+'</b></span><span>새 입력 <b>'+tokText(fresh)+'</b></span><span>Claude 출력 <b>'+tokText(T.output)+'</b></span></div></div>'+
+    '<div class="proj" aria-label="프로젝트별 토큰">'+projs.map(function(x,j){return '<div><div class="row"><span>'+esc(x.name)+'</span><span class="mono">'+tokText(x.tokens)+' · '+Math.round(x.tokens/T.total*100)+'%</span></div><div class="meter"><i style="width:'+Math.max(2,Math.round(x.tokens/pmax*100))+'%;--j:'+j+'"></i></div></div>'}).join('')+'</div>'+
+    (T.topSessions&&T.topSessions.length?'<div class="top">토큰 TOP 세션'+T.topSessions.map(function(s){return '<br><b>'+tokText(s.tokens)+'</b> '+esc(s.label)}).join('')+'</div>':'')+
+    '<p class="foot">'+esc(T.foot||'')+'</p>'));
+
+  /* ---------- share ---------- */
+  var S=D.share;
+  H.push(card('share','공유용 요약 카드','MY CLAUDE RECAP '+Y,
+    '<div class="big">'+br(S.title||p.name)+'</div>'+
+    '<div class="grid2">'+S.tiles.map(function(t){return '<div><b>'+esc(t.value)+'</b><span>'+esc(t.label)+'</span></div>'}).join('')+'</div>'+
+    '<button class="copy" id="copyBtn" type="button">요약 텍스트 복사</button><pre class="shareText" id="shareText">'+esc(S.text)+'</pre>'));
+
+  stage.insertAdjacentHTML('beforeend',H.join(''));
+  document.getElementById('note').textContent=D.note||'';
+  document.title='Claude Recap '+Y;
+
+  /* ---------- story engine ---------- */
+  var cards=[].slice.call(stage.querySelectorAll('.card')),prog=document.getElementById('progress');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,cur=-1;
+
+  // spark: 12 tapered rays of uneven length around the centre
+  var lens=[44,36,42,33,45,38,41,34,44,37,40,35],g=document.getElementById('burst'),ns='http://www.w3.org/2000/svg';
+  lens.forEach(function(r,k){var a=k*30+(k%2?7:-4),path=document.createElementNS(ns,'path'),w=k%2?3.2:4.4;
+    path.setAttribute('d','M'+(50-w/2)+' 50 L'+(50-w*0.3)+' '+(50-r)+' Q50 '+(50-r-3)+' '+(50+w*0.3)+' '+(50-r)+' L'+(50+w/2)+' 50 Z');
+    path.setAttribute('fill','var(--coral)');path.setAttribute('class','ray');path.style.setProperty('--r',k);
+    var wrap=document.createElementNS(ns,'g');wrap.setAttribute('transform','rotate('+a+' 50 50)');wrap.appendChild(path);g.appendChild(wrap)});
+
+  cards.forEach(function(c){[].forEach.call(c.children,function(ch,i){ch.style.setProperty('--i',i)});
+    var s=document.createElement('i');s.appendChild(document.createElement('b'));prog.appendChild(s)});
+
+  function countUp(el){var to=+el.dataset.count,suf=el.dataset.suffix||'',dec=+(el.dataset.dec||0),t0=null,D2=1100;
+    if(reduce)return;
+    function fmt(v){return (dec?v.toFixed(dec):Math.round(v).toLocaleString('ko-KR'))+suf}
+    function step(t){t0=t0||t;var q=Math.min(1,(t-t0)/D2),e=1-Math.pow(1-q,3);el.textContent=fmt(to*e);if(q<1)requestAnimationFrame(step)}
+    el.textContent=fmt(0);setTimeout(function(){requestAnimationFrame(step)},450)}
+
+  function show(n,dir){
+    if(n<0||n>=cards.length||n===cur)return;
+    var old=cards[cur];
+    cards.forEach(function(c){c.classList.remove('leaving')});
+    stage.classList.remove('go-next','go-prev');void stage.offsetWidth;
+    if(old&&!reduce){old.classList.add('leaving');stage.classList.add(dir<0?'go-prev':'go-next');setTimeout(function(){old.classList.remove('leaving')},650)}
+    if(old)old.classList.remove('active');
+    cur=n;cards[n].classList.add('active');
+    [].forEach.call(cards[n].querySelectorAll('[data-count]'),countUp);
+    [].forEach.call(prog.children,function(s,i){s.className=i<n?'done':''});
+    var bar=prog.children[n];void bar.offsetWidth;bar.className='now';
+    stage.setAttribute('aria-label',(n+1)+' / '+cards.length+' · '+cards[n].getAttribute('aria-label'));
+  }
+  prog.addEventListener('animationend',function(){if(cur<cards.length-1)show(cur+1,1)});
+  function next(){show(cur+1,1)}function prev(){show(cur-1,-1)}
+
+  // tap left third = back, else forward; hold = pause; horizontal swipe
+  var down=null,held=false,hold=null;
+  stage.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;down={x:e.clientX};held=false;
+    hold=setTimeout(function(){held=true;stage.classList.add('paused')},220)});
+  stage.addEventListener('pointerup',function(e){clearTimeout(hold);if(!down)return;var d=down;down=null;stage.classList.remove('paused');
+    if(held)return;var dx=e.clientX-d.x;
+    if(Math.abs(dx)>40){dx<0?next():prev();return}
+    var r=stage.getBoundingClientRect();(e.clientX-r.left)<r.width/3?prev():next()});
+  stage.addEventListener('pointercancel',function(){clearTimeout(hold);down=null;stage.classList.remove('paused')});
+  document.getElementById('prevBtn').onclick=prev;document.getElementById('nextBtn').onclick=next;
+  addEventListener('keydown',function(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key===' '){e.preventDefault();stage.classList.toggle('paused')}});
+
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    var b=this,t=document.getElementById('shareText').textContent;stage.classList.add('paused');
+    var ok=function(){b.textContent='복사됨';setTimeout(function(){b.textContent='요약 텍스트 복사'},1600)};
+    var fallback=function(){var el=document.getElementById('shareText');el.style.cssText='position:static;white-space:pre-wrap;font-size:11px';var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='선택됨, 복사하세요'};
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  });
+
+  var h=location.hash.match(/^#card-(\d)$/);show(h?+h[1]:0,1);
+})();
+</script>

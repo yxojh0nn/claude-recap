@@ -1,0 +1,8 @@
+# personal outputs — never commit
+recap-stats.json
+recap.json
+claude-recap.html
+sample.html
+out/
+node_modules/
+.DS_Store
