@@ -58,6 +58,20 @@ w(path.join(home, '.gemini', 'tmp', 'abc123', 'chats', 'session-1.json'), JSON.s
   { type: 'user', timestamp: '2026-05-01T09:00:00Z', content: '블로그 글 요약해줘' },
   { type: 'gemini', timestamp: '2026-05-01T09:00:05Z', content: 'ok', model: 'gemini-test', tokens: { input: 500, cached: 200, output: 40, thoughts: 10 }, toolCalls: [{ name: 'read_file' }] },
 ] }));
+// Current Gemini format: JSONL chat + subagent chat, project path from ~/.gemini/projects.json.
+w(path.join(home, '.gemini', 'projects.json'), JSON.stringify({ projects: { '/work/game': 'game-1a2b' } }));
+const jl = rows => rows.map(x => JSON.stringify(x)).join('\n');
+w(path.join(home, '.gemini', 'tmp', 'game-1a2b', 'chats', 'session-2026-06-01T10-00-g2aaaaaa.jsonl'), jl([
+  { sessionId: 'g2', projectHash: 'h', startTime: '2026-06-01T10:00:00Z', kind: 'main' },
+  { id: 'm1', type: 'user', timestamp: '2026-06-01T10:00:00Z', content: [{ text: '보스전 밸런스 수정해줘' }] },
+  { id: 'm2', type: 'gemini', timestamp: '2026-06-01T10:00:09Z', content: 'ok', model: 'gemini-test', tokens: { input: 100, cached: 0, output: 10, total: 110 } },
+  { $set: { summary: 'boss' } },
+]));
+w(path.join(home, '.gemini', 'tmp', 'game-1a2b', 'chats', 'g2', 'sub-1.jsonl'), jl([
+  { sessionId: 'sub-1', kind: 'subagent' },
+  { id: 's1', type: 'user', timestamp: '2026-06-01T10:00:02Z', content: 'internal subagent task' },
+  { id: 's2', type: 'gemini', timestamp: '2026-06-01T10:00:04Z', content: 'done', tokens: { input: 40, cached: 0, output: 5 } },
+]));
 const agg = path.join(here, 'aggregate.mjs');
 const run = src => { const o = path.join(tmp, src + '.json'); execFileSync(process.execPath, [agg, '--source', src, '--year', '2026', '--home', home, '--out', o], { stdio: 'pipe' }); return JSON.parse(fs.readFileSync(o, 'utf8')); };
 const cx = run('codex');
@@ -67,12 +81,14 @@ assert.equal(cx.projects[0].key, '/work/shop');
 assert.deepEqual([cx.tokens.cacheRead, cx.tokens.fresh, cx.tokens.output], [600, 400, 50]);
 const gm = run('gemini');
 assert.equal(gm.meta.assistant, 'Gemini');
-assert.equal(gm.totals.messages, 1);
-assert.equal(gm.projects[0].key, '/work/blog');
-assert.deepEqual([gm.tokens.cacheRead, gm.tokens.fresh, gm.tokens.output], [200, 300, 50]);
+assert.equal(gm.totals.messages, 2, 'legacy json + jsonl user prompts; subagent prompt excluded');
+const gp = Object.fromEntries(gm.projects.map(p => [p.key, p]));
+assert.ok(gp['/work/blog'] && gp['/work/game'], 'project paths from .project_root and projects.json');
+assert.equal(gp['/work/game'].tokens.total, 155, 'jsonl + subagent tokens');
+assert.deepEqual([gm.tokens.cacheRead, gm.tokens.fresh, gm.tokens.output], [200, 440, 65]);
 const both = run('all');
 assert.deepEqual(both.meta.agentsFound.sort(), ['codex', 'gemini']);
-assert.equal(both.totals.messages, 3);
+assert.equal(both.totals.messages, 4);
 assert.throws(() => run('claude'), 'claude source should fail with no Claude history');
 
 fs.rmSync(tmp, { recursive: true, force: true });

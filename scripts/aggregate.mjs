@@ -3,7 +3,7 @@
 // Usage: node aggregate.mjs --source claude|codex|gemini|all [--year 2026] [--out recap-stats.json] [--home <dir>]
 //   claude  ~/.claude/projects/**/*.jsonl            (Claude Code)
 //   codex   ~/.codex/history.jsonl + sessions/**/*.jsonl (Codex CLI / app)
-//   gemini  ~/.gemini/tmp/*/chats/*.json + logs.json   (Gemini CLI)
+//   gemini  ~/.gemini/tmp/*/chats/*.jsonl|.json + logs.json, projects.json (Gemini CLI)
 //   all     every source found, combined
 // Reads only local files; writes one JSON file. Times use this machine's local timezone.
 import fs from 'node:fs';
@@ -155,22 +155,49 @@ function loadGemini() {
   const sessions = [], memories = [];
   const tmp = path.join(root, 'tmp');
   if (!fs.existsSync(tmp)) return { sessions, memories };
+  // ~/.gemini/projects.json maps project paths to the short ids that name tmp/<id>; its exact shape varies, so search it.
+  const registry = readJson(path.join(root, 'projects.json'));
+  const projectPath = id => {
+    let found = null;
+    (function walk(o) {
+      if (!o || typeof o !== 'object' || found) return;
+      for (const [k, v] of Object.entries(o)) {
+        if (v === id && /[\\/]/.test(k)) { found = k; return; }
+        if (v && typeof v === 'object' && Object.values(v).includes(id)) { found = v.path || v.root || v.projectRoot || (/[\\/]/.test(k) ? k : null); if (found) return; }
+        walk(v);
+      }
+    })(registry);
+    return found;
+  };
+  // A chat is either a legacy single JSON object or (current) JSONL: a metadata line, message lines, and $set/$rewindTo/$patch lines.
+  const readChat = f => {
+    if (f.endsWith('.json')) { const c = readJson(f); return c && Array.isArray(c.messages) ? c : null; }
+    const lines = parseLines(f);
+    const meta = lines.find(l => l.sessionId && !l.type) || {};
+    const byId = new Map();
+    // shortcut: $rewindTo/$patch are ignored; rewound turns still happened, so they still count. Revisit if counts look inflated.
+    for (const l of lines) if (l.type && l.timestamp) byId.set(l.id || byId.size, l);
+    return { ...meta, messages: [...byId.values()] };
+  };
   for (const dirName of fs.readdirSync(tmp)) {
     const dir = path.join(tmp, dirName);
     if (!fs.statSync(dir).isDirectory()) continue;
     const rootFile = path.join(dir, '.project_root');
-    const project = fs.existsSync(rootFile) ? fs.readFileSync(rootFile, 'utf8').trim() : `Gemini 프로젝트 ${dirName.slice(0, 8)}`;
+    const project = projectPath(dirName) || (fs.existsSync(rootFile) ? fs.readFileSync(rootFile, 'utf8').trim() : `Gemini 프로젝트 ${dirName.slice(0, 8)}`);
     const covered = new Set();
-    for (const f of listFiles(path.join(dir, 'chats'), '.json')) {
-      const chat = readJson(f);
-      if (!chat || !Array.isArray(chat.messages)) continue;
+    const chatFiles = [...listFiles(path.join(dir, 'chats'), '.json'), ...listFiles(path.join(dir, 'chats'), '.jsonl')];
+    for (const f of chatFiles) {
+      const chat = readChat(f);
+      if (!chat) continue;
       const s = { agent: 'gemini', project, msgs: [], tok: newTok(), models: {}, tools: {} };
       covered.add(chat.sessionId);
+      const subagent = chat.kind === 'subagent' || path.basename(path.dirname(f)) !== 'chats';
       for (const m of chat.messages) {
         const at = new Date(m.timestamp || chat.startTime);
         if (!inYear(at)) continue;
         const text = typeof m.content === 'string' ? m.content : Array.isArray(m.content) ? m.content.map(x => x?.text || '').join(' ') : '';
-        if (m.type === 'user' && isHumanMsg(text) && !text.startsWith('/')) s.msgs.push({ at, text: clip(text, 200) });
+        // subagent chats hold prompts written by the main agent, not the user: count their tokens only
+        if (m.type === 'user' && !subagent && isHumanMsg(text) && !text.startsWith('/')) s.msgs.push({ at, text: clip(text, 200) });
         if (m.type === 'gemini') {
           const t = m.tokens || {};
           const cached = t.cached || 0, out = (t.output || 0) + (t.thoughts || 0);

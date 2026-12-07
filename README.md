@@ -60,6 +60,8 @@ gemini                        # Gemini 기록 → "Gemini Recap"
 | Codex | `~/.codex/history.jsonl`, `~/.codex/sessions` |
 | Gemini CLI | `~/.gemini/tmp/*/chats`, `logs.json` |
 
+에이전트마다 색과 표지가 다릅니다: Claude는 코랄 스파크, Codex는 그래파이트·민트 터미널(명령어가 타이핑되는 표지), Gemini는 밤하늘·블루바이올렛(서로를 도는 쌍둥이 별 표지).
+
 여러 에이전트를 합친 리캡은 `node scripts/aggregate.mjs --source all`. 결과는 `out/claude-recap.html`에 생깁니다.
 
 ## 어떻게 동작하나
