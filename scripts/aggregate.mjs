@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Aggregates one year of local AI coding-agent history into recap-stats.json.
-// Usage: node aggregate.mjs --source claude|codex|gemini|all [--year 2026] [--out recap-stats.json] [--home <dir>]
+// Usage: node aggregate.mjs [--source auto|claude|codex|gemini|all] [--year 2026] [--out recap-stats.json] [--home <dir>] [--force-source]
+//   auto    (default) the agent running this script, detected from its environment
 //   claude  ~/.claude/projects/**/*.jsonl            (Claude Code)
 //   codex   ~/.codex/history.jsonl + sessions/**/*.jsonl (Codex CLI / app)
 //   gemini  ~/.gemini/tmp/*/chats/*.jsonl|.json + logs.json, projects.json (Gemini CLI)
@@ -15,9 +16,33 @@ const arg = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 && argv[
 const YEAR = +arg('year', new Date().getFullYear());
 const HOME = arg('home', os.homedir());
 const OUT = arg('out', 'recap-stats.json');
-const SOURCE = arg('source', 'claude').toLowerCase();
 const NAMES = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' };
-if (!NAMES[SOURCE] && SOURCE !== 'all') { console.error('--source must be claude, codex, gemini or all'); process.exit(1); }
+const SOURCE = resolveSource(arg('source', 'auto').toLowerCase(), detectAgents(process.env), argv.includes('--force-source'));
+
+// Agents mark the shells they spawn. A nested agent (Codex started from Claude Code) inherits its parent's marks too.
+export function detectAgents(env) {
+  const found = [];
+  if (env.CLAUDECODE === '1') found.push('claude');
+  if (env.CODEX_THREAD_ID || env.CODEX_SESSION_ID || env.CODEX_SANDBOX || env.CODEX_SANDBOX_NETWORK_DISABLED || env.CODEX_CI) found.push('codex');
+  if (env.GEMINI_CLI === '1') found.push('gemini');
+  return found;
+}
+// Guard against recapping the wrong agent: an explicit source must be one of the agents actually running,
+// unless the user asked for another agent's recap (--force-source).
+function resolveSource(requested, running, force) {
+  const fail = msg => { console.error(msg); process.exit(2); };
+  if (requested !== 'auto' && requested !== 'all' && !NAMES[requested]) fail('--source must be auto, claude, codex, gemini or all');
+  if (requested === 'auto') {
+    if (running.length === 1) { console.log(`Detected agent: ${NAMES[running[0]]}`); return running[0]; }
+    fail(running.length
+      ? `Several agents found in this environment (${running.map(a => NAMES[a]).join(', ')}), probably one started inside another. Re-run with --source set to the agent you are: claude, codex or gemini.`
+      : 'Could not tell which agent is running. Re-run with --source claude, codex or gemini (the agent you are), or --source all.');
+  }
+  if (requested !== 'all' && running.length && !running.includes(requested) && !force)
+    fail(`--source ${requested} was requested, but this is running inside ${running.map(a => NAMES[a]).join(', ')}. ` +
+      `Use --source ${running.length === 1 ? running[0] : 'auto'} for your own history. Only if the user explicitly asked for the ${NAMES[requested]} recap, re-run with --force-source.`);
+  return requested;
+}
 
 const TASKS = [
   ['기획·설계', /기획|설계|명세|계획|아키텍|구조|방안|\bspec\b|\bplan\b|architecture/i],
@@ -323,4 +348,4 @@ const stats = {
 
 fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(stats, null, 1));
-console.log(`Wrote ${OUT} [${found.join('+')}]: ${all} messages, ${sessions.length} sessions, ${days.size} active days, ${(tokens.total / 1e8).toFixed(2)}억 tokens.`);
+console.log(`Wrote ${OUT}: source=${SOURCE} → "${stats.meta.assistant} Recap" [${found.join("+")}]: ${all} messages, ${sessions.length} sessions, ${days.size} active days, ${(tokens.total / 1e8).toFixed(2)}억 tokens.`);

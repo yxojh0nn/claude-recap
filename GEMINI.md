@@ -1,3 +1,3 @@
-You are Gemini CLI: use `--source gemini` in step 1 and `"assistant": "Gemini"` in recap.json.
+You are Gemini CLI. For a recap, follow only the Gemini instructions below; do not use AGENTS.md's other agents' files.
 
-@./AGENTS.md
+@./agents/gemini.md

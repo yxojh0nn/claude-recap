@@ -73,7 +73,21 @@ w(path.join(home, '.gemini', 'tmp', 'game-1a2b', 'chats', 'g2', 'sub-1.jsonl'), 
   { id: 's2', type: 'gemini', timestamp: '2026-06-01T10:00:04Z', content: 'done', tokens: { input: 40, cached: 0, output: 5 } },
 ]));
 const agg = path.join(here, 'aggregate.mjs');
-const run = src => { const o = path.join(tmp, src + '.json'); execFileSync(process.execPath, [agg, '--source', src, '--year', '2026', '--home', home, '--out', o], { stdio: 'pipe' }); return JSON.parse(fs.readFileSync(o, 'utf8')); };
+// Run with a clean environment so the agent running this test (Claude, Codex…) does not leak in; `marks` fakes one.
+const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDECODE|CODEX_|GEMINI_CLI)/.test(k)));
+const run = (src, marks = {}, extra = []) => {
+  const o = path.join(tmp, src + '.json');
+  execFileSync(process.execPath, [agg, '--source', src, '--year', '2026', '--home', home, '--out', o, ...extra], { stdio: 'pipe', env: { ...cleanEnv, ...marks } });
+  return JSON.parse(fs.readFileSync(o, 'utf8'));
+};
+// Agent detection: auto picks the running agent; a mismatched explicit source is refused unless forced.
+assert.equal(run('auto', { CODEX_THREAD_ID: 't' }).meta.source, 'codex');
+assert.equal(run('auto', { GEMINI_CLI: '1' }).meta.source, 'gemini');
+assert.throws(() => run('auto'), 'auto with no agent detected must stop');
+assert.throws(() => run('auto', { CLAUDECODE: '1', CODEX_THREAD_ID: 't' }), 'nested agents are ambiguous for auto');
+assert.equal(run('codex', { CLAUDECODE: '1', CODEX_THREAD_ID: 't' }).meta.source, 'codex', 'explicit source inside nesting');
+assert.throws(() => run('codex', { GEMINI_CLI: '1' }), 'Gemini must not recap Codex unless forced');
+assert.equal(run('codex', { GEMINI_CLI: '1' }, ['--force-source']).meta.source, 'codex');
 const cx = run('codex');
 assert.equal(cx.meta.assistant, 'Codex');
 assert.equal(cx.totals.messages, 2);
