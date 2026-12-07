@@ -13,12 +13,13 @@ Paths below are relative to this skill's folder. Work in a scratch folder, not i
 ## 1. Aggregate
 
 ```bash
-node scripts/aggregate.mjs --year <YEAR> --out <work>/recap-stats.json
+node scripts/aggregate.mjs --source claude --year <YEAR> --out <work>/recap-stats.json
 ```
 
 - `<YEAR>` is the argument the user gave, else the current year.
 - Needs Node 18+. If it reports no history, tell the user there is nothing to recap and stop.
 - What it reads: `~/.claude/projects/**/*.jsonl` (sessions, subagent runs, token usage) and `~/.claude/projects/*/memory/*.md`. Times are in the machine's local timezone.
+- Other agents: `--source codex` (Codex) or `--source gemini` (Gemini CLI) recaps that agent's own history; `--source all` combines every agent found. Use these only when the user asks for them; `AGENTS.md` covers running this skill from Codex or Gemini.
 
 ## 2. Read the stats
 
@@ -26,6 +27,7 @@ Read `recap-stats.json` in full. Key fields:
 
 | Field | Use for |
 |---|---|
+| `meta.assistant` | the agent name to put in `recap.json` → `assistant` |
 | `totals` | messages, sessions, activeDays, toolCalls, nightShare (21–02h), weekendShare, peakMonth |
 | `hours`, `weekdays` | card 1 charts (weekdays are Mon..Sun) |
 | `automation` | scripted prompts the script detected; keep them out of interest and task percentages |

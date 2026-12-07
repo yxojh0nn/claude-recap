@@ -1,4 +1,4 @@
-<title>Claude Recap __YEAR__</title>
+<title>__ASSISTANT__ Recap __YEAR__</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -202,11 +202,11 @@ pre.shareText{position:absolute;left:-9999px}
   function tokText(n){var t=tok(n);return (t.d?t.v.toFixed(1):num(t.v))+t.s}
   function count(v,suf,dec){dec=dec||0;suf=suf||'';return '<span data-count="'+v+'" data-suffix="'+esc(suf)+'" data-dec="'+dec+'">'+(dec?(+v).toFixed(dec):num(v))+esc(suf)+'</span>'}
   function card(cls,label,eyebrow,inner){return '<section class="card '+cls+'" aria-label="'+esc(label)+'">'+(eyebrow?'<div class="eyebrow">'+esc(eyebrow)+'</div>':'')+inner+'</section>'}
-  var Y=D.year, H=[];
+  var Y=D.year, A=D.assistant||'Claude', H=[];
 
   /* ---------- 0 intro ---------- */
   H.push('<section class="card k0" aria-label="시작 카드"><svg class="spark" viewBox="0 0 100 100" aria-hidden="true"><circle class="glow" cx="50" cy="50" r="26"/><g class="burst" id="burst"></g></svg>'+
-    '<div class="kick">'+esc(Y)+' · 너와 Claude</div><p class="title">Claude<br><span>Recap</span></p>'+
+    '<div class="kick">'+esc(Y)+' · 너와 '+esc(A)+'</div><p class="title">'+esc(A)+'<br><span>Recap</span></p>'+
     '<p class="sub">'+esc(D.intro.sub)+'</p><div class="tap">탭해서 넘기기 · 꾹 누르면 멈춤</div></section>');
 
   /* ---------- 1 overview ---------- */
@@ -246,7 +246,7 @@ pre.shareText{position:absolute;left:-9999px}
 
   /* ---------- 5 persona ---------- */
   var p=D.persona;
-  H.push(card('warm k5','카드 5: 페르소나','05 · 너의 Claude 페르소나',
+  H.push(card('warm k5','카드 5: 페르소나','05 · 너의 '+A+' 페르소나',
     '<h2>'+br(p.name)+'</h2><p class="small">'+esc(p.body)+'</p>'+
     '<div class="tags">'+p.tags.map(function(t,j){return '<span style="--j:'+j+'">'+esc(t)+'</span>'}).join('')+'</div>'+
     '<p class="verdict">“'+esc(p.verdict)+'”</p>'));
@@ -255,7 +255,7 @@ pre.shareText{position:absolute;left:-9999px}
   var l=D.letter, hl=l.highlight?esc(l.highlight):null, done=false;
   var body=l.paragraphs.map(function(par){var h=esc(par);if(hl&&!done&&h.indexOf(hl)>=0){h=h.replace(hl,'<strong>'+hl+'</strong>');done=true}return h}).join('<br><br>');
   H.push(card('light k6','카드 6: 내년의 나에게','06 · '+(Y+1)+'년의 너에게',
-    '<h2>'+br(l.title||'Claude가 보내는 한마디')+'</h2><p class="letter">'+body+'</p><p class="sign">— Claude, '+esc(l.date||'')+'</p>'));
+    '<h2>'+br(l.title||A+'가 보내는 한마디')+'</h2><p class="letter">'+body+'</p><p class="sign">— '+esc(A)+', '+esc(l.date||'')+'</p>'));
 
   /* ---------- 7 tokens ---------- */
   var T=D.tokens, tt=tok(T.total), projs=T.projects.slice().sort(function(a,b){return b.tokens-a.tokens});
@@ -264,21 +264,21 @@ pre.shareText{position:absolute;left:-9999px}
   H.push(card('dark k7','카드 7: 토큰 사용량','07 · 올해 쓴 토큰',
     '<div><div class="big">'+count(tt.v,tt.s,tt.d)+'</div><h2>토큰을 주고받았어</h2></div>'+
     '<div><div class="split" aria-hidden="true"><i style="flex:'+T.cacheRead+'"></i><i style="flex:'+fresh+'"></i><i style="flex:'+T.output+'"></i></div>'+
-    '<div class="splitkey"><span>캐시 재사용 <b>'+tokText(T.cacheRead)+'</b></span><span>새 입력 <b>'+tokText(fresh)+'</b></span><span>Claude 출력 <b>'+tokText(T.output)+'</b></span></div></div>'+
+    '<div class="splitkey"><span>캐시 재사용 <b>'+tokText(T.cacheRead)+'</b></span><span>새 입력 <b>'+tokText(fresh)+'</b></span><span>'+esc(A)+' 출력 <b>'+tokText(T.output)+'</b></span></div></div>'+
     '<div class="proj" aria-label="프로젝트별 토큰">'+projs.map(function(x,j){return '<div><div class="row"><span>'+esc(x.name)+'</span><span class="mono">'+tokText(x.tokens)+' · '+Math.round(x.tokens/T.total*100)+'%</span></div><div class="meter"><i style="width:'+Math.max(2,Math.round(x.tokens/pmax*100))+'%;--j:'+j+'"></i></div></div>'}).join('')+'</div>'+
     (T.topSessions&&T.topSessions.length?'<div class="top">토큰 TOP 세션'+T.topSessions.map(function(s){return '<br><b>'+tokText(s.tokens)+'</b> '+esc(s.label)}).join('')+'</div>':'')+
     '<p class="foot">'+esc(T.foot||'')+'</p>'));
 
   /* ---------- share ---------- */
   var S=D.share;
-  H.push(card('share','공유용 요약 카드','MY CLAUDE RECAP '+Y,
+  H.push(card('share','공유용 요약 카드','MY '+A.toUpperCase()+' RECAP '+Y,
     '<div class="big">'+br(S.title||p.name)+'</div>'+
     '<div class="grid2">'+S.tiles.map(function(t){return '<div><b>'+esc(t.value)+'</b><span>'+esc(t.label)+'</span></div>'}).join('')+'</div>'+
     '<button class="copy" id="copyBtn" type="button">요약 텍스트 복사</button><pre class="shareText" id="shareText">'+esc(S.text)+'</pre>'));
 
   stage.insertAdjacentHTML('beforeend',H.join(''));
   document.getElementById('note').textContent=D.note||'';
-  document.title='Claude Recap '+Y;
+  document.title=A+' Recap '+Y;
 
   /* ---------- story engine ---------- */
   var cards=[].slice.call(stage.querySelectorAll('.card')),prog=document.getElementById('progress');

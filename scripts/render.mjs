@@ -22,7 +22,8 @@ const template = fs.readFileSync(path.join(here, '..', 'assets', 'template.html'
 // Keep the JSON inert inside <script>: no "</script>" breakout, no JS line separators.
 const LINE_SEPS = new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g');
 const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(LINE_SEPS, c => '\\u' + c.charCodeAt(0).toString(16));
-let html = template.replace('__YEAR__', () => String(data.year)).replace('__RECAP_DATA__', () => json);
+const assistant = String(data.assistant || 'Claude').replace(/[<>&"]/g, '');
+let html = template.replace('__ASSISTANT__', () => assistant).replace('__YEAR__', () => String(data.year)).replace('__RECAP_DATA__', () => json);
 
 const FONT_LINK = /<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)">/;
 if (!noFonts) {

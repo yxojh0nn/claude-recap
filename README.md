@@ -43,17 +43,24 @@ Claude Code에서:
 
 Claude가 기록을 집계하고, 실제 프롬프트와 메모리를 읽어 카드 문구를 쓴 뒤 HTML 페이지를 만들어 줍니다. Artifact 발행이 가능한 환경이면 비공개 링크로, 아니면 HTML 파일로 받습니다.
 
-### 다른 AI 에이전트에서 쓰기 (Codex CLI, Gemini CLI 등)
+### 다른 AI 에이전트에서 쓰기 (Codex, Gemini CLI 등)
 
-스크립트는 Node.js만 쓰고, 순서는 [AGENTS.md](AGENTS.md)에 적혀 있습니다. Codex CLI는 `AGENTS.md`를, Gemini CLI는 `GEMINI.md`(→ `AGENTS.md`)를 자동으로 읽습니다.
+실행한 에이전트 **자기 자신의 기록**으로 리캡을 만듭니다. 순서는 [AGENTS.md](AGENTS.md)에 있고, Codex는 `AGENTS.md`를, Gemini CLI는 `GEMINI.md`(→ `AGENTS.md`)를 자동으로 읽습니다.
 
 ```bash
 git clone https://github.com/yxojh0nn/claude-recap
 cd claude-recap
-codex "2026년 클로드 리캡 만들어줘"     # 또는: gemini
+codex "올해 리캡 만들어줘"     # Codex 기록 → "Codex Recap"
+gemini                        # Gemini 기록 → "Gemini Recap"
 ```
 
-결과는 `out/claude-recap.html`에 생깁니다. 집계 대상은 그 PC의 **Claude Code** 기록(`~/.claude/projects`)이라, Claude Code를 쓴 PC여야 합니다. Codex·Gemini 자체 사용 기록은 집계하지 않습니다.
+| 에이전트 | 읽는 기록 |
+|---|---|
+| Claude Code | `~/.claude/projects` |
+| Codex | `~/.codex/history.jsonl`, `~/.codex/sessions` |
+| Gemini CLI | `~/.gemini/tmp/*/chats`, `logs.json` |
+
+여러 에이전트를 합친 리캡은 `node scripts/aggregate.mjs --source all`. 결과는 `out/claude-recap.html`에 생깁니다.
 
 ## 어떻게 동작하나
 
@@ -78,7 +85,7 @@ node scripts/selftest.mjs
 
 ## 포함되지 않는 것
 
-- claude.ai 웹·앱의 일반 대화. 로컬 디스크에 없어서 읽을 수 없습니다.
+- claude.ai, chatgpt.com, gemini.google.com 같은 웹·앱 대화. 로컬 디스크에 없어서 읽을 수 없습니다.
 - 다른 PC의 Claude Code 기록.
 
 ## 개인정보

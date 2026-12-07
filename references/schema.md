@@ -6,6 +6,7 @@ Text fields are plain text (HTML is escaped). In fields marked *multi-line*, `\n
 ```jsonc
 {
   "year": 2026,
+  "assistant": "Claude",           // optional; "Codex", "Gemini"… shown in the title, intro, persona, letter and share card
   "intro":    { "sub": "one line under the title on the intro card" },
 
   "overview": {                       // card 1

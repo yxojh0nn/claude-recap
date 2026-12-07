@@ -1,15 +1,28 @@
 # claude-recap — instructions for any coding agent
 
-This folder is an agent skill. Claude Code loads it from `SKILL.md`; other agents (Codex CLI, Gemini CLI, Cursor, etc.) read this file.
+This folder is an agent skill. Claude Code loads it from `SKILL.md`; other agents (Codex, Gemini CLI, Cursor, etc.) read this file.
 
-When the user asks for a Claude recap / Claude Wrapped / 연말 결산 / 리캡, follow **`SKILL.md` steps 1–5 exactly**. Everything it needs is plain Node.js (18+) and files on disk:
+When the user asks for a recap / Wrapped / 연말 결산 / 리캡 of their AI usage, follow **`SKILL.md` steps 1–5**, with these changes.
 
-1. `node scripts/aggregate.mjs --year <YEAR> --out out/recap-stats.json`
+## Recap your own history
+
+Recap the history of the agent that is running now, unless the user names another one:
+
+| You are | Step 1 command |
+|---|---|
+| Codex (CLI or app) | `node scripts/aggregate.mjs --source codex --year <YEAR> --out out/recap-stats.json` |
+| Gemini CLI | `node scripts/aggregate.mjs --source gemini --year <YEAR> --out out/recap-stats.json` |
+| Claude Code | `node scripts/aggregate.mjs --source claude --year <YEAR> --out out/recap-stats.json` |
+| Anything else | ask the user which history to use; `--source all` combines every agent found |
+
+- `--source codex` reads `~/.codex/history.jsonl` and `~/.codex/sessions/`. `--source gemini` reads `~/.gemini/tmp/*/chats/` and `logs.json`.
+- If the script says there is no history, tell the user and stop. Do not fall back to another agent's history.
+
+## Then
+
 2. Read `out/recap-stats.json`.
-3. Write `out/recap.json` following `references/schema.md` (see `examples/recap.sample.json`) and the writing rules in `SKILL.md`.
+3. Write `out/recap.json` following `references/schema.md` and the writing rules in `SKILL.md`. Set `"assistant"` to `meta.assistant` from the stats (e.g. `"Codex"`), so the page says "Codex Recap", not "Claude Recap".
 4. `node scripts/render.mjs out/recap.json out/claude-recap.html`
 5. Give the user the path to `out/claude-recap.html`. Skip the Artifact and claude-mem parts of `SKILL.md`; those tools exist only in Claude apps.
-
-What this recaps: the user's **Claude Code** history in `~/.claude/projects`. Running it from another agent works as long as that folder exists on this machine; it does not read Codex or Gemini history.
 
 `out/` is git-ignored. Never commit it: it holds the user's prompts.
