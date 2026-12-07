@@ -10,6 +10,16 @@ A Wrapped-style year-in-review of your own Claude Code, Codex or Gemini CLI usag
 | Codex | `~/.codex/history.jsonl`, `~/.codex/sessions` | 그래파이트·민트, 명령어가 타이핑되는 터미널 |
 | Gemini CLI | `~/.gemini/tmp/*/chats`, `logs.json` | 밤하늘·블루바이올렛, 서로를 도는 쌍둥이 별 |
 
+## 예시 화면
+
+예시 데이터로 만든 화면입니다. 실행한 에이전트에 따라 색과 표지가 바뀝니다.
+
+| | Claude Code | Codex | Gemini CLI |
+|---|---|---|---|
+| 표지 | <img src="docs/screenshots/claude-0.png" width="240" alt="Claude 표지: 코랄 스파크"> | <img src="docs/screenshots/codex-0.png" width="240" alt="Codex 표지: 터미널 타이핑"> | <img src="docs/screenshots/gemini-0.png" width="240" alt="Gemini 표지: 쌍둥이 별"> |
+| 02 관심사 | <img src="docs/screenshots/claude-2.png" width="240" alt="Claude 관심사 카드"> | <img src="docs/screenshots/codex-2.png" width="240" alt="Codex 관심사 카드"> | <img src="docs/screenshots/gemini-2.png" width="240" alt="Gemini 관심사 카드"> |
+| 공유 카드 | <img src="docs/screenshots/claude-8.png" width="240" alt="Claude 공유 카드"> | <img src="docs/screenshots/codex-8.png" width="240" alt="Codex 공유 카드"> | <img src="docs/screenshots/gemini-8.png" width="240" alt="Gemini 공유 카드"> |
+
 | 카드 | 내용 |
 |---|---|
 | 표지 | 에이전트별 애니메이션 |

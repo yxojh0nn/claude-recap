@@ -1,3 +1,4 @@
 # keep the release zip lean: tests and dev files stay in the repo but out of the archive
 .gitignore export-ignore
 .gitattributes export-ignore
+docs/ export-ignore
