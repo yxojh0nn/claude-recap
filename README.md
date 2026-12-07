@@ -55,6 +55,7 @@ scripts/render.mjs      recap.json + assets/template.html → claude-recap.html
 - 숫자는 전부 스크립트가 계산합니다. Claude는 이름 짓기와 문장만 씁니다.
 - 반복되는 자동화 프롬프트(같은 문장으로 시작하는 짧은 세션이 8개 이상)는 자동으로 감지해 비율 계산에서 뺍니다.
 - 작업 유형은 키워드 분류라 추정치입니다.
+- 글꼴(Black Han Sans, IBM Plex Sans KR, IBM Plex Mono)은 페이지에 쓰인 글자만 Google Fonts에서 받아 HTML 안에 넣습니다. 그래서 오프라인에서도 같은 글꼴로 보이고 파일은 300KB 안팎입니다. 받을 수 없으면 Google Fonts 링크로 대신합니다(`--no-fonts`로 끌 수 있음).
 
 손으로 직접 렌더링해 보려면:
 
@@ -70,7 +71,7 @@ node scripts/selftest.mjs
 
 ## 개인정보
 
-모든 집계는 로컬에서만 일어나고, 스크립트는 네트워크를 쓰지 않습니다. 결과 HTML에는 프롬프트 일부가 인용될 수 있으니 공유 전에 한 번 확인하세요. `recap-stats.json`, `recap.json`, 결과 HTML은 `.gitignore`에 들어 있습니다.
+모든 집계는 로컬에서만 일어납니다. 네트워크 요청은 렌더링 때 글꼴을 받는 것뿐이고, Google Fonts에는 페이지에 쓰인 글자를 정렬한 낱글자 목록만 보냅니다(문장은 보내지 않음). 결과 HTML에는 프롬프트 일부가 인용될 수 있으니 공유 전에 한 번 확인하세요. `recap-stats.json`, `recap.json`, 결과 HTML은 `.gitignore`에 들어 있습니다.
 
 ## License
 

@@ -61,9 +61,12 @@ node scripts/render.mjs <work>/recap.json <work>/claude-recap.html
 
 It validates the JSON and explains what is missing. Fix and re-run until it writes the file.
 
+- Fonts: it downloads only the characters the page uses from Google Fonts and embeds them (about 300 KB), so the page looks the same offline. If that download fails it says so and keeps a Google Fonts link; mention that the page then needs internet for its fonts.
+- Add `--artifact` when the file will be published as an Artifact (the host adds the page skeleton). Without it the file is a standalone page with a doctype.
+
 ## 5. Deliver
 
-- If an Artifact publishing tool is available, publish `claude-recap.html` as a private artifact (icon: `sparkle`) and give the link. Otherwise give the file path; it opens in any browser.
+- If an Artifact publishing tool is available, render once more with `--artifact`, publish that file as a private artifact (icon: `sparkle`) and give the link. Otherwise give the file path; it opens in any browser.
 - Reply briefly: one line per card with its headline, then the scope note (what was not counted).
 
 ## Viewer controls (for your reply)
