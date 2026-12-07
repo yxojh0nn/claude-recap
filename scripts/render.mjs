@@ -37,6 +37,7 @@ if (!noFonts) {
 }
 // A standalone file needs a doctype (else quirks mode); an Artifact publish adds its own skeleton.
 if (!args.includes('--artifact')) html = '<!doctype html>\n' + html;
+fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
 fs.writeFileSync(output, html);
 console.log(`Wrote ${output}`);
 

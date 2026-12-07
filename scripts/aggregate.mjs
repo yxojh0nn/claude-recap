@@ -294,5 +294,6 @@ const stats = {
   memories,
 };
 
+fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(stats, null, 1));
 console.log(`Wrote ${OUT} [${found.join('+')}]: ${all} messages, ${sessions.length} sessions, ${days.size} active days, ${(tokens.total / 1e8).toFixed(2)}억 tokens.`);
