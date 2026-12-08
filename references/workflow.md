@@ -38,7 +38,7 @@ Follow `references/schema.md`; `examples/recap.sample.json` is a complete, valid
 - **Tokens:** group `projects[].tokens` with the same merges as card 2. Explain in `foot` that most tokens are cache re-reads when `cacheRead` dominates.
 - **Share card:** 6 or 8 tiles of the headline numbers, plus `text`, a plain-text version for pasting into a story caption.
 - **note:** state the scope honestly: this agent's local history only; web/app chats are not included; task types are keyword estimates.
-- **Language:** write the copy in the user's language. Card labels in the template are Korean.
+- **Language:** Korean by default. If the user asked for English (`language=en`, `en`, "in English"), set `"lang": "en"` and write every text field in English; otherwise set `"lang": "ko"` and write in Korean. The template's own labels, number format and token units follow `lang`.
 - **Privacy:** no emails, API keys, tokens, full file paths, or other people's personal details in any text. Paraphrase quotes that contain any.
 
 ## 4. Render

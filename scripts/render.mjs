@@ -71,6 +71,7 @@ export function validate(d) {
   const need = (obj, keys, where) => keys.forEach(k => { if (obj?.[k] == null || obj[k] === '') e.push(`${where}.${k} is missing`); });
   need(d, ['year', 'intro', 'overview', 'interests', 'tasks', 'moment', 'persona', 'letter', 'tokens', 'share'], 'recap');
   if (e.length) return e;
+  if (d.lang != null && !['ko', 'en'].includes(d.lang)) e.push('lang must be "ko" or "en"');
   need(d.intro, ['sub'], 'intro');
   need(d.overview, ['messages', 'stats', 'peakLabel', 'hours', 'weekdays', 'foot'], 'overview');
   if (d.overview.hours?.length !== 24) e.push('overview.hours must have 24 numbers (0h..23h)');

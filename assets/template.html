@@ -221,11 +221,11 @@ pre.shareText{position:absolute;left:-9999px}
 </style>
 
 <div class="shell">
-  <button class="nav" id="prevBtn" type="button" aria-label="이전 카드">‹</button>
-  <div class="stage" id="stage" aria-roledescription="스토리" aria-live="polite">
+  <button class="nav" id="prevBtn" type="button" aria-label="Previous">‹</button>
+  <div class="stage" id="stage" aria-live="polite">
     <div class="progress" id="progress"></div>
   </div>
-  <button class="nav" id="nextBtn" type="button" aria-label="다음 카드">›</button>
+  <button class="nav" id="nextBtn" type="button" aria-label="Next">›</button>
 </div>
 <p class="note" id="note"></p>
 
@@ -234,12 +234,39 @@ pre.shareText{position:absolute;left:-9999px}
 (function(){
   var D=JSON.parse(document.getElementById('recap-data').textContent);
   var stage=document.getElementById('stage');
+  /* ---------- UI labels: recap.json "lang" picks ko (default) or en ---------- */
+  var LANG=D.lang==='en'?'en':'ko';
+  var L={
+    ko:{locale:'ko-KR',prev:'이전 카드',next:'다음 카드',story:'스토리',introCard:'시작 카드',withYou:function(a){return '너와 '+a},tap:'탭해서 넘기기 · 꾹 누르면 멈춤',
+      c1:'카드 1: 올해의 대화',e1:'01 · 올해의 대화',headline:'번 말 걸었어',hoursAria:'시간대별 메시지 수, 0시부터 23시',h0:'0시',daysAria:'요일별 메시지 수',WD:['월','화','수','목','금','토','일'],
+      c2:'카드 2: 관심사',e2:'02 · 올해의 관심사',t2:'네 머릿속 지분율',
+      c3:'카드 3: 자주 부탁한 작업',e3:'03 · 제일 많이 시킨 일',t3:'“이거 해줘”의\nTOP 3',
+      c4:'카드 4: 결정적 순간',e4:'가장 길게 판 주제',quote:'결정적 순간',
+      c5:'카드 5: 페르소나',e5:function(a){return '05 · 너의 '+a+' 페르소나'},
+      c6:'카드 6: 내년의 나에게',e6:function(y){return '06 · '+y+'년의 너에게'},t6:function(a){return a+'가 보내는 한마디'},
+      c7:'카드 7: 토큰 사용량',e7:'07 · 올해 쓴 토큰',h7:'토큰을 주고받았어',cache:'캐시 재사용',fresh:'새 입력',out:function(a){return a+' 출력'},projAria:'프로젝트별 토큰',more:' 외',top:'토큰 TOP 세션',
+      cs:'공유용 요약 카드',copy:'요약 텍스트 복사',copied:'복사됨',selected:'선택됨, 복사하세요',
+      units:[[1e8,'억',1],[1e4,'만',0]]},
+    en:{locale:'en-US',prev:'Previous card',next:'Next card',story:'story',introCard:'Intro card',withYou:function(a){return 'You & '+a},tap:'Tap to advance · hold to pause',
+      c1:'Card 1: Your year in messages',e1:'01 · Your year in messages',headline:'messages sent',hoursAria:'Messages by hour, 0h to 23h',h0:'0h',daysAria:'Messages by weekday',WD:['M','T','W','T','F','S','S'],
+      c2:'Card 2: Interests',e2:'02 · Top interests',t2:'Your share\nof mind',
+      c3:'Card 3: Top tasks',e3:'03 · What you asked for most',t3:'“Can you…”\nTOP 3',
+      c4:'Card 4: Defining moment',e4:'Deepest dive',quote:'Defining moment',
+      c5:'Card 5: Persona',e5:function(a){return '05 · Your '+a+' persona'},
+      c6:'Card 6: To next year',e6:function(y){return '06 · To you in '+y},t6:function(a){return 'A note from '+a},
+      c7:'Card 7: Token usage',e7:'07 · Tokens this year',h7:'tokens exchanged',cache:'Cache reads',fresh:'New input',out:function(a){return a+' output'},projAria:'Tokens by project',more:' & more',top:'Top sessions by tokens',
+      cs:'Shareable summary card',copy:'Copy summary text',copied:'Copied',selected:'Selected, copy it',
+      units:[[1e9,'B',1],[1e6,'M',1],[1e3,'K',0]]}
+  }[LANG];
+  document.documentElement.lang=LANG;
+  document.getElementById('prevBtn').setAttribute('aria-label',L.prev);document.getElementById('nextBtn').setAttribute('aria-label',L.next);
+  stage.setAttribute('aria-roledescription',L.story);
 
   /* ---------- helpers ---------- */
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function br(s){return esc(s).replace(/\n/g,'<br>')}
-  function num(n){return Number(n).toLocaleString('ko-KR')}
-  function tok(n){return n>=1e8?{v:+(n/1e8).toFixed(1),s:'억',d:1}:n>=1e4?{v:Math.round(n/1e4),s:'만',d:0}:{v:n,s:'',d:0}}
+  function num(n){return Number(n).toLocaleString(L.locale)}
+  function tok(n){for(var k=0;k<L.units.length;k++){var u=L.units[k];if(n>=u[0]){var d=u[2]&&n<u[0]*100?1:0;return {v:d?+(n/u[0]).toFixed(1):Math.round(n/u[0]),s:u[1],d:d}}}return {v:n,s:'',d:0}}
   function tokText(n){var t=tok(n);return (t.d?t.v.toFixed(1):num(t.v))+t.s}
   function count(v,suf,dec){dec=dec||0;suf=suf||'';return '<span data-count="'+v+'" data-suffix="'+esc(suf)+'" data-dec="'+dec+'">'+(dec?(+v).toFixed(dec):num(v))+esc(suf)+'</span>'}
   function card(cls,label,eyebrow,inner){return '<section class="card '+cls+'" aria-label="'+esc(label)+'">'+(eyebrow?'<div class="eyebrow">'+esc(eyebrow)+'</div>':'')+inner+'</section>'}
@@ -265,48 +292,48 @@ pre.shareText{position:absolute;left:-9999px}
     }
     return '<svg class="spark" viewBox="0 0 100 100" aria-hidden="true"><circle class="glow" cx="50" cy="50" r="26"/><g class="burst" id="burst"></g></svg>';
   }
-  H.push('<section class="card k0" aria-label="시작 카드">'+cover()+
-    '<div class="kick">'+esc(Y)+' · 너와 '+esc(A)+'</div><p class="title">'+esc(A)+'<br><span>Recap</span></p>'+
-    '<p class="sub">'+esc(D.intro.sub)+'</p><div class="tap">탭해서 넘기기 · 꾹 누르면 멈춤</div></section>');
+  H.push('<section class="card k0" aria-label="'+esc(L.introCard)+'">'+cover()+
+    '<div class="kick">'+esc(Y)+' · '+esc(L.withYou(A))+'</div><p class="title">'+esc(A)+'<br><span>Recap</span></p>'+
+    '<p class="sub">'+esc(D.intro.sub)+'</p><div class="tap">'+esc(L.tap)+'</div></section>');
 
   /* ---------- 1 overview ---------- */
-  var o=D.overview, hmax=Math.max.apply(null,o.hours)||1, wmax=Math.max.apply(null,o.weekdays)||1, WD=['월','화','수','목','금','토','일'];
-  H.push(card('dark k1','카드 1: 올해의 대화','01 · 올해의 대화',
-    '<div><div class="big">'+count(o.messages)+'</div><h2>'+br(o.headline||'번 말 걸었어')+'</h2></div>'+
+  var o=D.overview, hmax=Math.max.apply(null,o.hours)||1, wmax=Math.max.apply(null,o.weekdays)||1, WD=L.WD;
+  H.push(card('dark k1',L.c1,L.e1,
+    '<div><div class="big">'+count(o.messages)+'</div><h2>'+br(o.headline||L.headline)+'</h2></div>'+
     '<div class="stats">'+o.stats.map(function(s){return '<div><b>'+count(s.value,s.suffix,s.dec)+'</b><span>'+esc(s.label)+'</span></div>'}).join('')+'</div>'+
     '<div><div class="row small peak"><strong>'+esc(o.peakLabel)+'</strong><span class="mono">'+esc(o.peakNote||'')+'</span></div>'+
-    '<div class="hours" aria-label="시간대별 메시지 수, 0시부터 23시">'+o.hours.map(function(v,j){return '<i class="'+(v===hmax?'pk':'')+'" style="height:'+Math.max(2,Math.round(v/hmax*100))+'%;--j:'+j+'"></i>'}).join('')+'</div>'+
-    '<div class="axis"><span>0시</span><span>6</span><span>12</span><span>18</span><span>23</span></div></div>'+
-    '<div class="days" aria-label="요일별 메시지 수">'+o.weekdays.map(function(v,i){return '<div class="'+(v===wmax?'hot':'')+'" style="--v:'+(v/wmax).toFixed(2)+'">'+WD[i]+'</div>'}).join('')+'</div>'+
+    '<div class="hours" aria-label="'+esc(L.hoursAria)+'">'+o.hours.map(function(v,j){return '<i class="'+(v===hmax?'pk':'')+'" style="height:'+Math.max(2,Math.round(v/hmax*100))+'%;--j:'+j+'"></i>'}).join('')+'</div>'+
+    '<div class="axis"><span>'+esc(L.h0)+'</span><span>6</span><span>12</span><span>18</span><span>23</span></div></div>'+
+    '<div class="days" aria-label="'+esc(L.daysAria)+'">'+o.weekdays.map(function(v,i){return '<div class="'+(v===wmax?'hot':'')+'" style="--v:'+(v/wmax).toFixed(2)+'">'+WD[i]+'</div>'}).join('')+'</div>'+
     '<p class="foot">'+esc(o.foot)+'</p>'));
 
   /* ---------- 2 interests ---------- */
   var it=D.interests, other=Math.max(0,100-it.items.reduce(function(a,x){return a+x.pct},0));
-  H.push(card('warm k2','카드 2: 관심사','02 · 올해의 관심사',
-    '<h2>'+br(it.title||'네 머릿속 지분율')+'</h2>'+
+  H.push(card('warm k2',L.c2,L.e2,
+    '<h2>'+br(it.title||L.t2)+'</h2>'+
     '<div class="stack" aria-hidden="true">'+it.items.map(function(x,i){return '<i class="sw'+i+'" style="flex:'+x.pct+'"></i>'}).join('')+(other?'<i class="sw3" style="flex:'+other+'"></i>':'')+'</div>'+
     '<div class="legend">'+it.items.map(function(x,i){return '<div><div class="pct">'+count(x.pct,'%')+'</div><div class="name"><i class="sw'+i+'"></i>'+esc(x.name)+'</div><div class="sub">'+esc(x.desc)+'</div></div>'}).join('')+'</div>'+
     '<p class="foot">'+esc(it.foot)+'</p>'));
 
   /* ---------- 3 tasks ---------- */
   var tk=D.tasks, tmax=Math.max.apply(null,tk.items.map(function(x){return x.pct}))||1;
-  H.push(card('light k3','카드 3: 자주 부탁한 작업','03 · 제일 많이 시킨 일',
-    '<h2>'+br(tk.title||'“이거 해줘”의\nTOP 3')+'</h2>'+
+  H.push(card('light k3',L.c3,L.e3,
+    '<h2>'+br(tk.title||L.t3)+'</h2>'+
     '<div class="rank">'+tk.items.map(function(x,j){return '<div><div class="row"><span class="n">'+(j+1)+' '+esc(x.name)+'</span><span class="mono">'+esc(x.pct)+'%</span></div><div class="meter"><i style="width:'+Math.round(x.pct/tmax*100)+'%;--j:'+j+'"></i></div><p class="small">“'+esc(x.quote)+'”</p></div>'}).join('')+'</div>'+
     (tk.runnersUp?'<p class="small">'+esc(tk.runnersUp)+'</p>':'')+
     '<p class="foot">'+esc(tk.foot)+'</p>'));
 
   /* ---------- 4 moment ---------- */
   var m=D.moment;
-  H.push(card('dark k4','카드 4: 결정적 순간','04 · '+(m.eyebrow||'가장 길게 판 주제'),
+  H.push(card('dark k4',L.c4,'04 · '+(m.eyebrow||L.e4),
     '<div><div class="big">'+count(m.bigNumber,m.bigSuffix)+'</div><h2>'+br(m.title)+'</h2></div>'+
     '<p class="small">'+esc(m.body)+'</p>'+
     (m.timeline&&m.timeline.length?'<div class="timeline">'+m.timeline.map(function(t){return '<div><span class="mono">'+esc(t.date)+'</span>'+esc(t.text)+'</div>'}).join('')+'</div>':'')+
-    (m.quote?'<div class="quote"><strong>'+esc(m.quote.label||'결정적 순간')+':</strong> '+esc(m.quote.text)+'</div>':'')));
+    (m.quote?'<div class="quote"><strong>'+esc(m.quote.label||L.quote)+':</strong> '+esc(m.quote.text)+'</div>':'')));
 
   /* ---------- 5 persona ---------- */
   var p=D.persona;
-  H.push(card('warm k5','카드 5: 페르소나','05 · 너의 '+A+' 페르소나',
+  H.push(card('warm k5',L.c5,L.e5(A),
     '<h2>'+br(p.name)+'</h2><p class="small">'+esc(p.body)+'</p>'+
     '<div class="tags">'+p.tags.map(function(t,j){return '<span style="--j:'+j+'">'+esc(t)+'</span>'}).join('')+'</div>'+
     '<p class="verdict">“'+esc(p.verdict)+'”</p>'));
@@ -314,27 +341,27 @@ pre.shareText{position:absolute;left:-9999px}
   /* ---------- 6 letter ---------- */
   var l=D.letter, hl=l.highlight?esc(l.highlight):null, done=false;
   var body=l.paragraphs.map(function(par){var h=esc(par);if(hl&&!done&&h.indexOf(hl)>=0){h=h.replace(hl,'<strong>'+hl+'</strong>');done=true}return h}).join('<br><br>');
-  H.push(card('light k6','카드 6: 내년의 나에게','06 · '+(Y+1)+'년의 너에게',
-    '<h2>'+br(l.title||A+'가 보내는 한마디')+'</h2><p class="letter">'+body+'</p><p class="sign">— '+esc(A)+', '+esc(l.date||'')+'</p>'));
+  H.push(card('light k6',L.c6,L.e6(Y+1),
+    '<h2>'+br(l.title||L.t6(A))+'</h2><p class="letter">'+body+'</p><p class="sign">— '+esc(A)+', '+esc(l.date||'')+'</p>'));
 
   /* ---------- 7 tokens ---------- */
   var T=D.tokens, tt=tok(T.total), projs=T.projects.slice().sort(function(a,b){return b.tokens-a.tokens});
-  if(projs.length>5){var rest=projs.slice(4);projs=projs.slice(0,4).concat([{name:rest.map(function(r){return r.name}).slice(0,3).join(' · ')+(rest.length>3?' 외':''),tokens:rest.reduce(function(a,r){return a+r.tokens},0)}])}
+  if(projs.length>5){var rest=projs.slice(4);projs=projs.slice(0,4).concat([{name:rest.map(function(r){return r.name}).slice(0,3).join(' · ')+(rest.length>3?L.more:''),tokens:rest.reduce(function(a,r){return a+r.tokens},0)}])}
   var pmax=projs[0]?projs[0].tokens:1, fresh=Math.max(0,T.total-T.cacheRead-T.output);
-  H.push(card('dark k7','카드 7: 토큰 사용량','07 · 올해 쓴 토큰',
-    '<div><div class="big">'+count(tt.v,tt.s,tt.d)+'</div><h2>토큰을 주고받았어</h2></div>'+
+  H.push(card('dark k7',L.c7,L.e7,
+    '<div><div class="big">'+count(tt.v,tt.s,tt.d)+'</div><h2>'+esc(L.h7)+'</h2></div>'+
     '<div><div class="split" aria-hidden="true"><i style="flex:'+T.cacheRead+'"></i><i style="flex:'+fresh+'"></i><i style="flex:'+T.output+'"></i></div>'+
-    '<div class="splitkey"><span>캐시 재사용 <b>'+tokText(T.cacheRead)+'</b></span><span>새 입력 <b>'+tokText(fresh)+'</b></span><span>'+esc(A)+' 출력 <b>'+tokText(T.output)+'</b></span></div></div>'+
-    '<div class="proj" aria-label="프로젝트별 토큰">'+projs.map(function(x,j){return '<div><div class="row"><span>'+esc(x.name)+'</span><span class="mono">'+tokText(x.tokens)+' · '+Math.round(x.tokens/T.total*100)+'%</span></div><div class="meter"><i style="width:'+Math.max(2,Math.round(x.tokens/pmax*100))+'%;--j:'+j+'"></i></div></div>'}).join('')+'</div>'+
-    (T.topSessions&&T.topSessions.length?'<div class="top">토큰 TOP 세션'+T.topSessions.map(function(s){return '<br><b>'+tokText(s.tokens)+'</b> '+esc(s.label)}).join('')+'</div>':'')+
+    '<div class="splitkey"><span>'+esc(L.cache)+' <b>'+tokText(T.cacheRead)+'</b></span><span>'+esc(L.fresh)+' <b>'+tokText(fresh)+'</b></span><span>'+esc(L.out(A))+' <b>'+tokText(T.output)+'</b></span></div></div>'+
+    '<div class="proj" aria-label="'+esc(L.projAria)+'">'+projs.map(function(x,j){return '<div><div class="row"><span>'+esc(x.name)+'</span><span class="mono">'+tokText(x.tokens)+' · '+Math.round(x.tokens/T.total*100)+'%</span></div><div class="meter"><i style="width:'+Math.max(2,Math.round(x.tokens/pmax*100))+'%;--j:'+j+'"></i></div></div>'}).join('')+'</div>'+
+    (T.topSessions&&T.topSessions.length?'<div class="top">'+esc(L.top)+T.topSessions.map(function(s){return '<br><b>'+tokText(s.tokens)+'</b> '+esc(s.label)}).join('')+'</div>':'')+
     '<p class="foot">'+esc(T.foot||'')+'</p>'));
 
   /* ---------- share ---------- */
   var S=D.share;
-  H.push(card('share','공유용 요약 카드','MY '+A.toUpperCase()+' RECAP '+Y,
+  H.push(card('share',L.cs,'MY '+A.toUpperCase()+' RECAP '+Y,
     '<div class="big">'+br(S.title||p.name)+'</div>'+
     '<div class="grid2">'+S.tiles.map(function(t){return '<div><b>'+esc(t.value)+'</b><span>'+esc(t.label)+'</span></div>'}).join('')+'</div>'+
-    '<button class="copy" id="copyBtn" type="button">요약 텍스트 복사</button><pre class="shareText" id="shareText">'+esc(S.text)+'</pre>'));
+    '<button class="copy" id="copyBtn" type="button">'+esc(L.copy)+'</button><pre class="shareText" id="shareText">'+esc(S.text)+'</pre>'));
 
   stage.insertAdjacentHTML('beforeend',H.join(''));
   document.getElementById('note').textContent=D.note||'';
@@ -356,7 +383,7 @@ pre.shareText{position:absolute;left:-9999px}
 
   function countUp(el){var to=+el.dataset.count,suf=el.dataset.suffix||'',dec=+(el.dataset.dec||0),t0=null,D2=1100;
     if(reduce)return;
-    function fmt(v){return (dec?v.toFixed(dec):Math.round(v).toLocaleString('ko-KR'))+suf}
+    function fmt(v){return (dec?v.toFixed(dec):Math.round(v).toLocaleString(L.locale))+suf}
     function step(t){t0=t0||t;var q=Math.min(1,(t-t0)/D2),e=1-Math.pow(1-q,3);el.textContent=fmt(to*e);if(q<1)requestAnimationFrame(step)}
     el.textContent=fmt(0);setTimeout(function(){requestAnimationFrame(step)},450)}
 
@@ -390,8 +417,8 @@ pre.shareText{position:absolute;left:-9999px}
 
   document.getElementById('copyBtn').addEventListener('click',function(){
     var b=this,t=document.getElementById('shareText').textContent;stage.classList.add('paused');
-    var ok=function(){b.textContent='복사됨';setTimeout(function(){b.textContent='요약 텍스트 복사'},1600)};
-    var fallback=function(){var el=document.getElementById('shareText');el.style.cssText='position:static;white-space:pre-wrap;font-size:11px';var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='선택됨, 복사하세요'};
+    var ok=function(){b.textContent=L.copied;setTimeout(function(){b.textContent=L.copy},1600)};
+    var fallback=function(){var el=document.getElementById('shareText');el.style.cssText='position:static;white-space:pre-wrap;font-size:11px';var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent=L.selected};
     try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
   });
 

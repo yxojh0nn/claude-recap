@@ -33,6 +33,16 @@ fs.writeFileSync(trickyPath, JSON.stringify(tricky));
 execFileSync(process.execPath, [render, trickyPath, out, '--no-fonts']);
 assert.ok(!fs.readFileSync(out, 'utf8').includes('</script><script>alert'), 'data can break out of its script tag');
 
+// English labels when lang is "en"; unknown languages are rejected.
+tricky.lang = 'en';
+fs.writeFileSync(trickyPath, JSON.stringify(tricky));
+execFileSync(process.execPath, [render, trickyPath, out, '--no-fonts']);
+assert.ok(fs.readFileSync(out, 'utf8').includes('Copy summary text'), 'English labels missing');
+tricky.lang = 'fr';
+fs.writeFileSync(trickyPath, JSON.stringify(tricky));
+assert.throws(() => execFileSync(process.execPath, [render, trickyPath, out, '--no-fonts'], { stdio: 'pipe' }));
+delete tricky.lang;
+
 // Assistant name flows into the title.
 tricky.assistant = 'Codex';
 fs.writeFileSync(trickyPath, JSON.stringify(tricky));

@@ -7,6 +7,7 @@ Text fields are plain text (HTML is escaped). In fields marked *multi-line*, `\n
 {
   "year": 2026,
   "assistant": "Claude",           // optional; "Codex", "Gemini"… shown in the title, intro, persona, letter and share card
+  "lang": "ko",                    // optional; ko (default) | en. Picks the template's labels, number format and token units
   "theme": "claude",               // optional; claude | codex | gemini. Defaults to the assistant name; anything else gets the claude look
   "intro":    { "sub": "one line under the title on the intro card" },
 
@@ -76,4 +77,4 @@ Text fields are plain text (HTML is escaped). In fields marked *multi-line*, `\n
 }
 ```
 
-Token numbers are shown in Korean units (억, 만) by the template.
+Token numbers are shown in Korean units (억, 만) for `ko` and in K / M / B for `en`.

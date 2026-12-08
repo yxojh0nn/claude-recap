@@ -1,126 +1,138 @@
 # claude-recap
 
-내 AI 코딩 에이전트 사용 기록으로 만드는 **Spotify Wrapped 스타일 연말 리캡**. Claude Code, Codex, Gemini CLI 중 **실행한 에이전트 자신의 기록**을 집계해서, 그 에이전트에 맞는 색과 표지로 인스타그램 스토리처럼 넘겨 보는 HTML 한 장을 만듭니다.
+A **Spotify Wrapped–style year-in-review** of your own AI coding-agent usage. Run it from Claude Code, Codex or Gemini CLI and it reads **only that agent's own history**, then renders a single HTML page you swipe through like Instagram stories, themed and with a cover for the agent that made it.
 
-A Wrapped-style year-in-review of your own Claude Code, Codex or Gemini CLI usage, rendered as a swipeable story page themed for the agent that made it.
+The recap is in Korean by default; pass `language=en` for English.
 
-| 에이전트 | 읽는 기록 | 테마 · 표지 |
+| Agent | History it reads | Theme · cover |
 |---|---|---|
-| Claude Code | `~/.claude/projects` | 코랄·크림, 퍼지는 스파크 |
-| Codex | `~/.codex/history.jsonl`, `~/.codex/sessions` | 그래파이트·민트, 명령어가 타이핑되는 터미널 |
-| Gemini CLI | `~/.gemini/tmp/*/chats`, `logs.json` | 밤하늘·블루바이올렛, 서로를 도는 쌍둥이 별 |
+| Claude Code | `~/.claude/projects` | Coral and cream, a bursting spark |
+| Codex | `~/.codex/history.jsonl`, `~/.codex/sessions` | Graphite and mint, a terminal typing the command |
+| Gemini CLI | `~/.gemini/tmp/*/chats`, `logs.json` | Night sky in blue-violet, twin stars orbiting each other |
 
-## 예시 화면
+## Screenshots
 
-예시 데이터로 만든 화면입니다. 실행한 에이전트에 따라 색과 표지가 바뀝니다.
+Rendered from the example data. Colors and cover change with the agent that runs it.
 
 | | Claude Code | Codex | Gemini CLI |
 |---|---|---|---|
-| 표지 | <img src="docs/screenshots/claude-0.png" width="240" alt="Claude 표지: 코랄 스파크"> | <img src="docs/screenshots/codex-0.png" width="240" alt="Codex 표지: 터미널 타이핑"> | <img src="docs/screenshots/gemini-0.png" width="240" alt="Gemini 표지: 쌍둥이 별"> |
-| 02 관심사 | <img src="docs/screenshots/claude-2.png" width="240" alt="Claude 관심사 카드"> | <img src="docs/screenshots/codex-2.png" width="240" alt="Codex 관심사 카드"> | <img src="docs/screenshots/gemini-2.png" width="240" alt="Gemini 관심사 카드"> |
-| 공유 카드 | <img src="docs/screenshots/claude-8.png" width="240" alt="Claude 공유 카드"> | <img src="docs/screenshots/codex-8.png" width="240" alt="Codex 공유 카드"> | <img src="docs/screenshots/gemini-8.png" width="240" alt="Gemini 공유 카드"> |
+| Cover | <img src="docs/screenshots/claude-0.png" width="240" alt="Claude cover: coral spark"> | <img src="docs/screenshots/codex-0.png" width="240" alt="Codex cover: terminal typing"> | <img src="docs/screenshots/gemini-0.png" width="240" alt="Gemini cover: twin stars"> |
+| 02 Interests | <img src="docs/screenshots/claude-2.png" width="240" alt="Claude interests card"> | <img src="docs/screenshots/codex-2.png" width="240" alt="Codex interests card"> | <img src="docs/screenshots/gemini-2.png" width="240" alt="Gemini interests card"> |
+| Share card | <img src="docs/screenshots/claude-8.png" width="240" alt="Claude share card"> | <img src="docs/screenshots/codex-8.png" width="240" alt="Codex share card"> | <img src="docs/screenshots/gemini-8.png" width="240" alt="Gemini share card"> |
 
-| 카드 | 내용 |
+| Card | What it shows |
 |---|---|
-| 표지 | 에이전트별 애니메이션 |
-| 01 | 총 메시지·세션·활동일, 시간대·요일 차트 |
-| 02 | TOP 3 관심사와 비율 |
-| 03 | 가장 많이 부탁한 작업 유형 TOP 3 |
-| 04 | 가장 길게 파고든 주제와 결정적 순간 |
-| 05 | 사용 페르소나 + 한 줄 총평 |
-| 06 | 내년의 나에게 건네는 한마디 |
-| 07 | 토큰 사용량, 프로젝트별 비율 |
-| 공유 | 핵심 수치 요약 카드 + 텍스트 복사 |
+| Cover | Animated cover per agent |
+| 01 | Total messages, sessions, active days; charts by hour and weekday |
+| 02 | Top 3 interests and their share |
+| 03 | Top 3 kinds of tasks you asked for |
+| 04 | The topic you dug into longest, and the defining moment |
+| 05 | Your usage persona + a one-line verdict |
+| 06 | A note to next year's you |
+| 07 | Token usage and its split by project |
+| Share | Summary card of the headline numbers + copy-as-text |
 
-탭·스와이프로 넘기고, 꾹 누르면 멈추고, 7초마다 자동으로 넘어갑니다.
+Tap or swipe to move, press and hold to pause; cards advance every 7 seconds.
 
-## 받기
+## Download
 
-[Releases](https://github.com/yxojh0nn/claude-recap/releases/latest)에서 `claude-recap.zip`을 받아 압축을 풉니다(안에 `claude-recap/` 폴더 하나). Node.js 18 이상이 필요합니다.
+Get `claude-recap.zip` from [Releases](https://github.com/yxojh0nn/claude-recap/releases/latest) and unzip it (it holds one `claude-recap/` folder). Requires Node.js 18+.
 
-## 에이전트별 적용
+## Setup per agent
 
 ### Claude Code
 
-`claude-recap` 폴더를 `~/.claude/skills/` 안에 넣고(Windows: `%USERPROFILE%\.claude\skills\`), Claude Code에서:
+Put the `claude-recap` folder in `~/.claude/skills/` (Windows: `%USERPROFILE%\.claude\skills\`), then in Claude Code:
 
 ```
 /claude-recap
 /claude-recap 2025
+/claude-recap language=en
+/claude-recap 2025 language=en
 ```
 
 ### Codex
 
-`claude-recap` 폴더 안에서 Codex를 실행하고 요청합니다. Codex는 `AGENTS.md` → `agents/codex.md`를 따릅니다.
+Run Codex inside the `claude-recap` folder and ask. Codex follows `AGENTS.md` → `agents/codex.md`.
 
 ```bash
 cd claude-recap
-codex "올해 리캡 만들어줘"
+codex "make my recap for this year"
+codex "make my recap for this year, language=en"
 ```
 
 ### Gemini CLI
 
-`claude-recap` 폴더 안에서 Gemini CLI를 실행하고 요청합니다. Gemini CLI는 `GEMINI.md` → `agents/gemini.md`를 따릅니다.
+Run Gemini CLI inside the `claude-recap` folder and ask. Gemini CLI follows `GEMINI.md` → `agents/gemini.md`.
 
 ```bash
 cd claude-recap
 gemini
-> 올해 리캡 만들어줘
+> make my recap for this year, language=en
 ```
 
-결과는 `out/<에이전트>-recap.html`(예: `out/codex-recap.html`)에 생기고, 브라우저로 열면 됩니다.
+The result lands in `out/<agent>-recap.html` (e.g. `out/codex-recap.html`); open it in any browser.
 
-## 다른 에이전트 기록이 섞이지 않게
+## Language
 
-- **에이전트별 지시 파일:** Claude는 `agents/claude.md`, Codex는 `agents/codex.md`, Gemini는 `agents/gemini.md`만 따릅니다. 각 파일에는 자기 기록을 읽는 명령 하나만 있습니다.
-- **스크립트가 한 번 더 확인:** `aggregate.mjs`는 실행 환경에서 지금 돌고 있는 에이전트를 감지합니다(Claude Code `CLAUDECODE`, Codex `CODEX_*`, Gemini CLI `GEMINI_CLI`). 요청한 `--source`가 실행 중인 에이전트와 다르면 멈춥니다. 예를 들어 Gemini에서 `--source claude`를 실행하면 거부됩니다.
-- **다른 에이전트 리캡이 정말 필요할 때:** 사용자가 직접 요청한 경우에만 `--force-source`를 붙입니다. 여러 에이전트를 합칠 때는 `--source all`을 씁니다.
-- **결과 표시:** 집계 결과에 `source=codex → "Codex Recap"`처럼 어느 기록을 읽었는지 찍히고, 에이전트는 이걸 확인한 뒤에 진행합니다.
+| Option | Result |
+|---|---|
+| (none) or `language=ko` | Korean copy and labels, token counts in 억 / 만 |
+| `language=en` (or "in English") | English copy and labels, token counts in K / M / B |
 
-## 구성
+The agent sets `"lang"` in `out/recap.json` and writes every text in that language; the template switches its own labels, number format and token units to match.
 
-```
-SKILL.md              스킬 진입점: 에이전트 확인 → 자기 파일로
-AGENTS.md             AGENTS.md를 읽는 에이전트용 안내(Codex 등)
-CLAUDE.md, GEMINI.md  폴더에서 실행할 때 자동으로 읽히는 파일 → agents/*.md
-agents/               claude.md · codex.md · gemini.md (1단계: 집계 명령)
-references/           workflow.md (2~5단계 공통) · schema.md (recap.json 형식)
-scripts/              aggregate.mjs (집계) · render.mjs (HTML) · selftest.mjs
-assets/template.html  페이지 디자인(세 가지 테마와 표지 포함)
-examples/             예시 recap.json
-```
+## Keeping other agents' history out
 
-동작 흐름:
+- **One instruction file per agent:** Claude follows only `agents/claude.md`, Codex only `agents/codex.md`, Gemini only `agents/gemini.md`. Each holds the one command that reads its own history.
+- **The script checks again:** `aggregate.mjs` detects which agent is running from its environment (Claude Code `CLAUDECODE`, Codex `CODEX_*`, Gemini CLI `GEMINI_CLI`). If the requested `--source` does not match, it stops. For example, `--source claude` run from Gemini is refused.
+- **When you really want another agent's recap:** add `--force-source`, only when the user asked for it. Use `--source all` to combine every agent.
+- **It says what it read:** the aggregate output prints e.g. `source=codex → "Codex Recap"`, and the agent checks it before going on.
+
+## Layout
 
 ```
-aggregate.mjs  에이전트 기록 → out/recap-stats.json (숫자만)
-      ↓  에이전트가 읽고 문구 작성 (references/workflow.md)
+SKILL.md              Skill entry point: identify the agent → its own file
+AGENTS.md             For agents that read AGENTS.md (Codex and others)
+CLAUDE.md, GEMINI.md  Read automatically when run inside the folder → agents/*.md
+agents/               claude.md · codex.md · gemini.md (step 1: the aggregate command)
+references/           workflow.md (shared steps 2–5) · schema.md (recap.json format)
+scripts/              aggregate.mjs (stats) · render.mjs (HTML) · selftest.mjs
+assets/template.html  Page design (three themes and covers, Korean and English labels)
+examples/             Example recap.json
+```
+
+How it flows:
+
+```
+aggregate.mjs  agent history → out/recap-stats.json (numbers only)
+      ↓  the agent reads it and writes the copy (references/workflow.md)
 out/recap.json
-render.mjs     recap.json + template.html → out/<에이전트>-recap.html
+render.mjs     recap.json + template.html → out/<agent>-recap.html
 ```
 
-- 숫자는 전부 스크립트가 계산하고, 에이전트는 이름 짓기와 문장만 씁니다.
-- 반복되는 자동화 프롬프트(같은 문장으로 시작하는 짧은 세션이 8개 이상)는 자동으로 감지해 비율 계산에서 뺍니다.
-- 작업 유형은 키워드 분류라 추정치입니다.
-- 글꼴은 페이지에 쓰인 글자만 Google Fonts에서 받아 HTML 안에 넣어서, 오프라인에서도 같은 글꼴로 보입니다(300KB 안팎). 받을 수 없으면 Google Fonts 링크로 대신합니다.
+- Every number is computed by the script; the agent only names things and writes sentences.
+- Repeated automation prompts (8+ short sessions starting with the same text) are detected and left out of the percentages.
+- Task types come from keyword matching, so they are estimates.
+- Fonts: only the characters the page uses are fetched from Google Fonts and embedded in the HTML, so it looks the same offline (about 300 KB). If the download fails, the page keeps a Google Fonts link instead.
 
-직접 확인:
+Check it yourself:
 
 ```bash
 node scripts/selftest.mjs
 node scripts/render.mjs examples/recap.sample.json out/sample.html
 ```
 
-## 포함되지 않는 것
+## Not included
 
-- claude.ai, chatgpt.com, gemini.google.com 같은 웹·앱 대화. 로컬 디스크에 없어서 읽을 수 없습니다.
-- 다른 PC의 기록.
+- Web and app chats such as claude.ai, chatgpt.com or gemini.google.com. They are not on the local disk, so they cannot be read.
+- History from other computers.
 
-## 개인정보
+## Privacy
 
-모든 집계는 로컬에서만 일어납니다. 네트워크 요청은 렌더링 때 글꼴을 받는 것뿐이고, Google Fonts에는 페이지에 쓰인 글자를 정렬한 낱글자 목록만 보냅니다(문장은 보내지 않음). 결과 HTML에는 프롬프트 일부가 인용될 수 있으니 공유 전에 확인하세요. `out/`은 `.gitignore`에 들어 있습니다.
+All aggregation happens locally. The only network request is fetching fonts at render time, and Google Fonts only receives a sorted list of single characters used on the page (never sentences). The HTML may quote parts of your prompts, so review it before sharing. `out/` is in `.gitignore`.
 
-## 배포용 zip 만들기 (관리자용)
+## Building the release zip (maintainers)
 
 ```bash
 git archive --format=zip --prefix=claude-recap/ -o claude-recap.zip HEAD
